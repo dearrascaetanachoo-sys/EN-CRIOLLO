@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0756c9">
+<title>EN CRIOLLO</title>
+<style>
+:root{--blue:#0756c9;--deep:#08265f;--sky:#eaf3ff;--yellow:#ffd22e}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f8ff;color:#10234b;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(135deg,#063c9a,#0878ef);color:white;padding:25px 20px 28px;border-radius:0 0 28px 28px}
+.brand{font-size:clamp(2rem,10vw,3.1rem);font-weight:950;letter-spacing:-2px;line-height:1}
+.brand span{color:var(--yellow)}
+header p{font-size:1.05rem;line-height:1.4;margin:13px 0 0;max-width:360px}
+main{max-width:620px;margin:auto;padding:20px 16px 34px}
+.action{display:flex;flex-direction:column;align-items:center;gap:13px;margin:8px 0 22px}
+button,.file-label{border:0;border-radius:20px;background:var(--blue);color:white;font-size:1.15rem;font-weight:800;padding:17px 22px;min-height:58px;box-shadow:0 5px 0 #043b91;cursor:pointer}
+button:active,.file-label:active{transform:translateY(2px);box-shadow:0 3px 0 #043b91}
+#cameraButton{width:100%;max-width:390px;font-size:1.3rem}
+.file-label{background:#fff;color:var(--blue);border:2px solid #c7dcff;box-shadow:none;font-size:1rem;padding:12px 18px;min-height:48px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.panel{background:white;border:1px solid #d4e3fb;border-radius:20px;padding:17px;margin-top:16px;box-shadow:0 5px 18px #174a8910}
+.panel h2{font-size:1.1rem;margin:0 0 10px;color:var(--deep)}
+#preview{display:none;width:100%;max-height:340px;object-fit:contain;border-radius:14px;background:#eef4ff;margin-top:12px}
+#result{line-height:1.55;white-space:pre-wrap}
+.hint{color:#61718f;font-size:.9rem;line-height:1.45}
+footer{text-align:center;color:#6a7893;font-size:.8rem;padding:15px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">EN <span>CRIOLLO</span> 🇦🇷</div>
+  <p>Sacá una foto y te ayudamos a entender qué significa, sin vueltas y en palabras simples.</p>
+</header>
+<main>
+  <section class="action">
+    <button id="cameraButton" type="button">📷 Sacar una foto</button>
+    <label class="file-label" for="galleryInput">🖼️ Elegir una imagen de la galería</label>
+    <input id="cameraInput" type="file" accept="image/*" capture="environment">
+    <input id="galleryInput" type="file" accept="image/*">
+  </section>
+
+  <section class="panel" aria-live="polite">
+    <h2>Tu imagen</h2>
+    <p class="hint" id="emptyHint">Cuando saques una foto o elijas una imagen, va a aparecer acá.</p>
+    <img id="preview" alt="Vista previa de la imagen seleccionada">
+  </section>
+
+  <section class="panel">
+    <h2>¿Qué querés entender?</h2>
+    <p class="hint">Podés escribir qué te gustaría saber sobre la foto. Por ejemplo: “Explicame cuánto tengo que pagar” o “¿Qué significa esta cláusula?”.</p>
+    <textarea id="question" rows="3" placeholder="Escribí tu pregunta acá…" style="width:100%;border:1px solid #c9d9f0;border-radius:12px;padding:12px;font:inherit;resize:vertical"></textarea>
+    <button id="explainButton" type="button" style="width:100%;margin-top:12px">Explicármelo en criollo</button>
+  </section>
+
+  <section class="panel" aria-live="polite">
+    <h2>La explicación</h2>
+    <p id="result">Todavía no hay una explicación. Primero elegí o sacá una foto.</p>
+    <p class="hint" id="status">Versión de prueba: la cámara y la selección de imágenes ya se pueden probar. La inteligencia artificial se conectará en el siguiente paso.</p>
+  </section>
+</main>
+<footer>EN CRIOLLO · Primera versión de prueba</footer>
+<script>
+const cameraInput=document.getElementById('cameraInput');
+const galleryInput=document.getElementById('galleryInput');
+const preview=document.getElementById('preview');
+const emptyHint=document.getElementById('emptyHint');
+const result=document.getElementById('result');
+let selectedFile=null;
+document.getElementById('cameraButton').addEventListener('click',()=>cameraInput.click());
+function loadImage(file){
+  if(!file)return;
+  if(!file.type.startsWith('image/')){result.textContent='Ese archivo no parece ser una imagen. Probá con una foto.';return;}
+  selectedFile=file;
+  const url=URL.createObjectURL(file);
+  preview.src=url; preview.style.display='block'; emptyHint.style.display='none';
+  result.textContent='¡Foto cargada! Ya podemos preparar su análisis.';
+  document.getElementById('status').textContent='La imagen quedó seleccionada en este teléfono. La explicación automática con IA todavía no está conectada.';
+}
+cameraInput.addEventListener('change',e=>loadImage(e.target.files[0]));
+galleryInput.addEventListener('change',e=>loadImage(e.target.files[0]));
+document.getElementById('explainButton').addEventListener('click',()=>{
+  const q=document.getElementById('question').value.trim();
+  if(!selectedFile){result.textContent='Primero sacá una foto o elegí una imagen de la galería.';return;}
+  result.textContent='¡Listo! Tu foto está cargada'+(q?' y tu pregunta es: “'+q+'”.':'')+'\n\nEsta primera versión todavía no envía la imagen a una inteligencia artificial. En el próximo paso vamos a conectar el análisis real, de forma segura, sin poner claves privadas dentro de la aplicación.';
+});
+</script>
+</body>
+</html>
